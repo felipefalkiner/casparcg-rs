@@ -11,7 +11,22 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # Homebrew has no prebuilt FFmpeg for Intel Macs and would compile it for over half an hour.
+      - if: endsWith(matrix.os, '-intel')
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: ffmpeg
+          create-args: -c conda-forge ffmpeg
+      - if: endsWith(matrix.os, '-intel')
+        run: |
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          for tool in ffmpeg ffprobe; do
+            printf '#!/bin/sh\nexec "%s" "$@"\n' "$MAMBA_ROOT_PREFIX/envs/ffmpeg/bin/$tool" > "$RUNNER_TEMP/ffmpeg/$tool"
+            chmod +x "$RUNNER_TEMP/ffmpeg/$tool"
+          done
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/ffmpeg/ffmpeg" -version | head -1
       - run: ./scripts/setup-mac.sh
       - run: cargo test --release
       - run: node scripts/smoke-test.mjs

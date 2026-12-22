@@ -1,0 +1,14 @@
+{
+  "name": "casparcg-rs-html-host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Renderiza os templates HTML do casparcg-rs em Chromium offscreen",
+  "license": "GPL-3.0-or-later",
+  "main": "main.js",
+  "dependencies": {
+    "electron": "45.8.2"
+  },
+  "scripts": {
+    "setup": "npm install && install-electron"
+  }
+}

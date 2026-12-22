@@ -1,0 +1,7 @@
+/target
+node_modules/
+/media/*
+!/media/.gitkeep
+/data/*
+!/data/.gitkeep
+.DS_Store
